@@ -5,6 +5,7 @@ import { Footer } from '../../components/layout/Footer';
 import { CartDrawer } from '../../features/cart/CartDrawer';
 import { CatalogGrid } from '../../features/catalog/CatalogGrid';
 import { PokemonDetailsModal } from '../../features/catalog/PokemonDetailsModal';
+import { WishlistDrawer } from '../../features/wishlist/WishlistDrawer';
 import { TypeFilterBar } from '../../features/catalog/TypeFilterBar';
 import { useCatalog } from '../../features/catalog/useCatalog';
 import {
@@ -88,6 +89,7 @@ export function StorePage() {
       />
 
       <CartDrawer accent={activeType.color} />
+      <WishlistDrawer accent={activeType.color} />
       <Footer />
     </div>
   );

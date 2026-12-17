@@ -10,6 +10,7 @@ import {
   fallbackPokemonSrc,
 } from '../../shared/constants/pokemonTypes';
 import { Spinner } from '../../components/ui/Spinner';
+import { FavoriteButton } from '../wishlist/FavoriteButton';
 
 export function CatalogGrid({
   pokemons,
@@ -78,6 +79,11 @@ export function CatalogGrid({
               />
               {activeType.label}
             </span>
+
+            <FavoriteButton
+              pokemon={pokemon}
+              className="absolute top-2 right-2 z-10"
+            />
 
             <img
               className="w-24 h-24 sm:w-28 sm:h-28 object-contain drop-shadow-sm group-hover:scale-110 transition-transform duration-200 mt-3"

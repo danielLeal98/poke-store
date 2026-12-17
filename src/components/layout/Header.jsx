@@ -1,10 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../../features/cart/CartContext';
+import { useWishlist } from '../../features/wishlist/WishlistContext';
 import { logoSrc, POKEMON_TYPES } from '../../shared/constants/pokemonTypes';
 
 export function Header({ activeType, query, onSearch }) {
   const { count, openCart } = useCart();
+  const { count: wishlistCount, openWishlist } = useWishlist();
+  const wishlistLabel =
+    wishlistCount === 0
+      ? 'Abrir Wishlist (vazia)'
+      : `Abrir Wishlist (${wishlistCount} ${wishlistCount === 1 ? 'item' : 'itens'})`;
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
@@ -166,6 +172,38 @@ export function Header({ activeType, query, onSearch }) {
               )}
             </div>
             <span className="tabular-nums">({count})</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={openWishlist}
+            className="relative w-9 h-9 rounded-lg bg-[#374658] hover:bg-[#425368] border border-slate-600/60 flex items-center justify-center text-slate-200 transition cursor-pointer"
+            title="Wishlist"
+            aria-label={wishlistLabel}
+          >
+            <svg
+              aria-hidden="true"
+              className="w-5 h-5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth="1.8"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+              />
+            </svg>
+            {wishlistCount > 0 && (
+              <span
+                data-testid="wishlist-badge"
+                aria-hidden="true"
+                className="absolute -top-1.5 -right-1.5 min-w-4 h-4 px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center tabular-nums"
+              >
+                {wishlistCount}
+              </span>
+            )}
           </button>
 
           <button

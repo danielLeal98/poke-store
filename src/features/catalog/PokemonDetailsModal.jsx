@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { useCart } from '../cart/CartContext';
 import { getPokemonDetails } from '../../services/pokeapi';
+import { FavoriteButton } from '../wishlist/FavoriteButton';
 import {
   captureBallSrc,
   fallbackPokemonSrc,
@@ -140,6 +141,12 @@ export function PokemonDetailsModal({ pokemon, activeType, onClose }) {
             </div>
           </div>
 
+          <div className="flex items-center gap-1.5">
+          <FavoriteButton
+            pokemon={pokemon}
+            size="md"
+            className="border border-slate-200"
+          />
           <button
             type="button"
             onClick={onClose}
@@ -160,6 +167,7 @@ export function PokemonDetailsModal({ pokemon, activeType, onClose }) {
               />
             </svg>
           </button>
+          </div>
         </div>
 
         {/* Hero Artwork */}
