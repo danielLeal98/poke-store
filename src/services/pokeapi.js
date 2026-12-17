@@ -6,7 +6,7 @@ const ARTWORK_URL =
 const SPRITE_URL =
   'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon';
 
-const catalogKey = (slug) => `pokestore.catalog.${slug}`;
+const catalogKey = (slug) => `pokestore.v2.catalog.${slug}`;
 
 function readCache(slug) {
   try {
@@ -24,7 +24,7 @@ function pokemonIdFromUrl(url) {
 
 function priceFromId(id) {
   const numericId = Number(id) || 1;
-  return (numericId * 17) % 180 + 20;
+  return ((numericId * 17) % 180) + 20;
 }
 
 export async function getCatalogByType(type) {
@@ -45,38 +45,81 @@ export async function getCatalogByType(type) {
       image: `${ARTWORK_URL}/${id}.png`,
       sprite: `${SPRITE_URL}/${id}.png`,
       price: priceFromId(id),
+      typeSlug: type.slug,
     };
   });
 
-  localStorage.setItem(catalogKey(type.slug), JSON.stringify(catalog));
+  try {
+    localStorage.setItem(catalogKey(type.slug), JSON.stringify(catalog));
+  } catch {
+    // Ignore storage quota errors
+  }
   return catalog;
 }
 
-export async function getPokemonDetails(id) {
-  const [pokemonResponse, speciesResponse] = await Promise.all([
-    fetch(`${POKEMON_URL}${id}`),
-    fetch(`${SPECIES_URL}${id}`),
-  ]);
+function pickFlavorText(entries = []) {
+  const preferredVersions = ['emerald', 'firered', 'scarlet', 'shield', 'sword'];
+  for (const version of preferredVersions) {
+    const found = entries.find(
+      (item) => item.language?.name === 'en' && item.version?.name === version
+    );
+    if (found?.flavor_text) {
+      return found.flavor_text.replace(/[\f\n\r]+/g, ' ').trim();
+    }
+  }
 
-  if (!pokemonResponse.ok || !speciesResponse.ok) {
+  const anyEnglish = entries.find((item) => item.language?.name === 'en');
+  return anyEnglish?.flavor_text?.replace(/[\f\n\r]+/g, ' ').trim() || 'Sem descrição disponível na Pokédex.';
+}
+
+function pickCategory(genera = []) {
+  const english = genera.find((item) => item.language?.name === 'en');
+  if (!english?.genus) return 'Pokémon';
+  return english.genus.replace(/\s*Pokémon$/i, '').trim() || 'Pokémon';
+}
+
+export async function getPokemonDetails(id) {
+  const pokemonResponse = await fetch(`${POKEMON_URL}${id}`);
+  if (!pokemonResponse.ok) {
     throw new Error('Não foi possível carregar os detalhes desse Pokémon');
   }
 
   const pokemon = await pokemonResponse.json();
-  const species = await speciesResponse.json();
-  const entry = species.flavor_text_entries.find(
-    (text) => text.language.name === 'en' && text.version.name === 'emerald'
+  const speciesUrl = pokemon.species?.url || `${SPECIES_URL}${id}`;
+
+  let species = null;
+  try {
+    const speciesResponse = await fetch(speciesUrl);
+    if (speciesResponse.ok) {
+      species = await speciesResponse.json();
+    }
+  } catch {
+    species = null;
+  }
+
+  const statsMap = Object.fromEntries(
+    (pokemon.stats || []).map((entry) => [entry.stat.name, entry.base_stat])
   );
 
   return {
+    id: pokemon.id,
+    name: pokemon.name,
     height: pokemon.height,
     weight: pokemon.weight,
-    description: entry?.flavor_text?.replace(/\f/g, ' ') || '...',
+    types: (pokemon.types || []).map((entry) => entry.type.name),
+    description: pickFlavorText(species?.flavor_text_entries),
+    category: pickCategory(species?.genera),
+    stats: {
+      hp: statsMap.hp ?? 50,
+      attack: statsMap.attack ?? 50,
+      defense: statsMap.defense ?? 50,
+      speed: statsMap.speed ?? 50,
+    },
   };
 }
 
 export function clearCatalogCache() {
   Object.keys(localStorage)
-    .filter((key) => key.startsWith('pokestore.catalog.'))
+    .filter((key) => key.startsWith('pokestore.'))
     .forEach((key) => localStorage.removeItem(key));
 }

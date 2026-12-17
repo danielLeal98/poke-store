@@ -1,74 +1,54 @@
-* {
-  box-sizing: border-box;
-  font-family: 'Fira Code', monospace;
-}
+@import 'tailwindcss';
 
 :root {
   --grey: #b6c8da;
   --grey-light: #dcdcdc;
   --primary: #f5f5f5;
-  --grass: #8bbe8a;
-  --psychic: #ff6568;
-  --water: #4a90da;
-  --fire: #fd7d24;
-  --fighting: #d04164;
-  --flying: #748fc9;
-  --poison: #a552cc;
-  --rock: #baab82;
-  --ghost: #8571be;
-  --ice: #61cec0;
-  --dragon: #0f6ac0;
-  --electric: #f2cb55;
-  --buttonGrass: #62b957;
-  --buttonPsychic: #ea5d60;
-  --buttonWater: #4a90da;
-  --buttonFire: #fd7d24;
-  --buttonFighting: #d04164;
-  --buttonFlying: #748fc9;
-  --buttonPoison: #a552cc;
-  --buttonRock: #baab82;
-  --buttonGhost: #8571be;
-  --buttonIce: #61cec0;
-  --buttonDragon: #0f6ac0;
-  --buttonElectric: #f2cb55;
 }
 
-html,
-body {
-  background: url('https://assets.pokemon.com/static2/_ui/img/chrome/container_bg.png');
-  margin: 0;
-  padding: 0;
-  min-width: 100%;
-  min-height: 100%;
+@layer base {
+  html,
+  body {
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
+      sans-serif;
+    background: linear-gradient(180deg, #dce5ee 0%, #cfdbe7 100%);
+    color: #1e293b;
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #root {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
+/* Custom subtle scrollbar for horizontal type filter bar */
+.scrollbar-thin::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
 }
 
-#root {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: #e2e8f0;
+  border-radius: 9999px;
 }
 
-button {
-  font-family: inherit;
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: #94a3b8;
+  border-radius: 9999px;
 }
 
-button:focus {
-  outline: none;
-}
-
-::-webkit-scrollbar {
-  width: 7px;
-}
-
-::-webkit-scrollbar-track {
-  background: var(--primary);
-}
-
-::-webkit-scrollbar-thumb {
-  background: grey;
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
 }

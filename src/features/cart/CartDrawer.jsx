@@ -1,150 +1,17 @@
-import styled from 'styled-components';
 import { toast } from 'react-toastify';
 import { useCart } from './CartContext';
 import { confirmPurchase } from '../checkout/confirmPurchase';
-import { formatCurrency, formatName } from '../../shared/utils/format';
-import { useNavigate } from 'react-router-dom';
-import { fallbackPokemonSrc, pokeballSrc } from '../../shared/constants/pokemonTypes';
+import {
+  formatCurrency,
+  formatName,
+  formatPokedexNumber,
+} from '../../shared/utils/format';
+import {
+  fallbackPokemonSrc,
+  pokeballSrc,
+} from '../../shared/constants/pokemonTypes';
 
-const Fab = styled.button`
-  position: fixed;
-  right: 16px;
-  bottom: 96px;
-  z-index: 5;
-  width: 70px;
-  height: 70px;
-  border: none;
-  border-radius: 50%;
-  background: ${(props) => props.$accent};
-  cursor: pointer;
-`;
-
-const Badge = styled.small`
-  color: #222;
-  background: yellow;
-  border: 1px solid #222;
-  position: absolute;
-  border-radius: 999px;
-  height: 1.4rem;
-  width: 1.4rem;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  font-weight: 700;
-  bottom: 8px;
-  right: 8px;
-`;
-
-const Backdrop = styled.button`
-  position: fixed;
-  inset: 0;
-  z-index: 20;
-  border: 0;
-  background: rgba(0, 0, 0, 0.35);
-  cursor: pointer;
-`;
-
-const Panel = styled.aside`
-  position: fixed;
-  top: 0;
-  right: 0;
-  z-index: 21;
-  width: min(370px, 100vw);
-  height: 100vh;
-  background: #fff;
-  display: flex;
-  flex-direction: column;
-  box-shadow: -8px 0 24px rgba(0, 0, 0, 0.18);
-`;
-
-const List = styled.ul`
-  list-style: none;
-  margin: 0;
-  padding: 12px 0 168px;
-  overflow: auto;
-  flex: 1;
-`;
-
-const Item = styled.li`
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 12px;
-  border-bottom: 1px solid #e6e6e6;
-
-  img {
-    width: 60px;
-    height: 60px;
-    object-fit: contain;
-  }
-
-  strong {
-    display: block;
-    text-transform: capitalize;
-  }
-
-  span {
-    color: #444;
-    font-size: 14px;
-  }
-`;
-
-const Qty = styled.div`
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-
-  button {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    border: 1px solid #ccc;
-    background: #fff;
-    cursor: pointer;
-  }
-`;
-
-const Summary = styled.footer`
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: var(--grey-light);
-`;
-
-const SummaryTitle = styled.div`
-  background: ${(props) => props.$accent};
-  color: var(--primary);
-  text-align: center;
-  padding: 16px;
-  font-size: 18px;
-`;
-
-const TotalRow = styled.div`
-  display: flex;
-  justify-content: space-between;
-  padding: 12px 16px;
-  font-weight: 700;
-`;
-
-const CheckoutButton = styled.button`
-  width: 100%;
-  height: 72px;
-  border: 0;
-  background: ${(props) => props.$accent};
-  color: var(--primary);
-  font-size: 20px;
-  font-weight: 700;
-  cursor: pointer;
-
-  &:hover {
-    filter: saturate(150%);
-  }
-`;
-
-export function CartDrawer({ accent }) {
-  const navigate = useNavigate();
+export function CartDrawer({ accent = '#2c7ec9' }) {
   const {
     items,
     total,
@@ -164,7 +31,7 @@ export function CartDrawer({ accent }) {
       return;
     }
     decrease(name);
-    toast.error('Pokémon removido!');
+    toast.info('Pokémon removido!');
   }
 
   function finishPurchase() {
@@ -173,74 +40,151 @@ export function CartDrawer({ accent }) {
       total,
       onSuccess() {
         clearCart();
-        navigate('/');
       },
     });
   }
 
   return (
     <>
-      <Fab $accent={accent} onClick={openCart} aria-label="Abrir carrinho">
-        <Badge>{count}</Badge>
-        <img src={pokeballSrc} alt="" width="46" height="46" />
-      </Fab>
+      <button
+        type="button"
+        onClick={openCart}
+        style={{ backgroundColor: accent }}
+        className="fixed right-5 bottom-16 sm:bottom-6 z-20 w-14 h-14 rounded-full shadow-lg hover:brightness-110 active:scale-95 transition flex items-center justify-center cursor-pointer ring-2 ring-white"
+        aria-label="Abrir carrinho"
+      >
+        <img
+          src={pokeballSrc}
+          alt=""
+          className="w-9 h-9 object-contain"
+        />
+        <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-[#fde047] border border-slate-800 text-slate-900 text-[11px] font-extrabold flex items-center justify-center tabular-nums">
+          {count}
+        </span>
+      </button>
+
       {isOpen && (
-        <>
-          <Backdrop aria-label="Fechar carrinho" onClick={closeCart} />
-          <Panel>
-            <List>
-              {items.length === 0 && (
-                <Item>Seu carrinho ainda está vazio.</Item>
-              )}
-              {items.map((pokemon) => (
-                <Item key={pokemon.id || pokemon.name}>
-                  <img
-                    src={pokemon.image}
-                    alt={pokemon.name}
-                    onError={(event) => {
-                      event.currentTarget.src = fallbackPokemonSrc;
-                    }}
+        <div className="fixed inset-0 z-50 flex justify-end">
+          <button
+            type="button"
+            aria-label="Fechar carrinho"
+            onClick={closeCart}
+            className="fixed inset-0 bg-slate-900/45 backdrop-blur-[1px] cursor-pointer"
+          />
+
+          <aside className="relative z-10 w-full max-w-sm h-full bg-white shadow-2xl flex flex-col">
+            <div
+              style={{ backgroundColor: accent }}
+              className="px-5 py-4 text-white flex items-center justify-between"
+            >
+              <div>
+                <h2 className="text-base font-bold">Seu Carrinho</h2>
+                <p className="text-xs text-white/85">
+                  {count} {count === 1 ? 'item selecionado' : 'itens selecionados'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={closeCart}
+                className="p-1.5 rounded-lg hover:bg-white/20 transition cursor-pointer"
+                aria-label="Fechar"
+              >
+                <svg
+                  className="w-5 h-5"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M6 18L18 6M6 6l12 12"
                   />
-                  <div>
-                    <strong>{formatName(pokemon.name)}</strong>
-                    <span>
-                      {formatCurrency(pokemon.price * pokemon.quantity)}
-                    </span>
+                </svg>
+              </button>
+            </div>
+
+            <ul className="flex-1 overflow-y-auto divide-y divide-slate-100 p-3">
+              {items.length === 0 && (
+                <li className="py-16 text-center text-sm text-slate-500">
+                  Seu carrinho ainda está vazio.
+                </li>
+              )}
+
+              {items.map((pokemon) => (
+                <li
+                  key={pokemon.id || pokemon.name}
+                  className="py-3 px-2 flex items-center gap-3"
+                >
+                  <div className="w-14 h-14 rounded-xl bg-slate-100 flex items-center justify-center shrink-0 p-1">
+                    <img
+                      src={pokemon.image}
+                      alt={pokemon.name}
+                      className="w-12 h-12 object-contain"
+                      onError={(event) => {
+                        event.currentTarget.src =
+                          pokemon.sprite || fallbackPokemonSrc;
+                      }}
+                    />
                   </div>
-                  <Qty>
+
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-bold text-slate-900 truncate">
+                      {formatName(pokemon.name)}
+                    </p>
+                    <p className="text-[11px] text-slate-400 font-medium">
+                      {formatPokedexNumber(pokemon.id)}
+                    </p>
+                    <p className="text-xs font-bold text-slate-700 mt-0.5">
+                      {formatCurrency(pokemon.price * pokemon.quantity)}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => changeQuantity(pokemon.name, -1)}
+                      className="w-7 h-7 rounded-full border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-sm flex items-center justify-center cursor-pointer"
                       aria-label={`Remover ${pokemon.name}`}
                     >
                       −
                     </button>
-                    {pokemon.quantity}
+                    <span className="w-5 text-center text-xs font-bold text-slate-800 tabular-nums">
+                      {pokemon.quantity}
+                    </span>
                     <button
                       type="button"
                       onClick={() => changeQuantity(pokemon.name, 1)}
+                      className="w-7 h-7 rounded-full border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-sm flex items-center justify-center cursor-pointer"
                       aria-label={`Adicionar ${pokemon.name}`}
                     >
                       +
                     </button>
-                  </Qty>
-                </Item>
+                  </div>
+                </li>
               ))}
-            </List>
-            <Summary>
-              <SummaryTitle $accent={accent}>
-                Resumo do Carrinho: {count}
-              </SummaryTitle>
-              <TotalRow>
-                <span>Valor Total</span>
-                <span>{formatCurrency(total)}</span>
-              </TotalRow>
-              <CheckoutButton $accent={accent} onClick={finishPurchase}>
+            </ul>
+
+            <footer className="border-t border-slate-200 bg-slate-50 p-4 space-y-3">
+              <div className="flex items-center justify-between text-sm">
+                <span className="font-medium text-slate-600">Valor Total</span>
+                <span className="text-lg font-extrabold text-slate-900">
+                  {formatCurrency(total)}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={finishPurchase}
+                style={{ backgroundColor: accent }}
+                className="w-full py-3 rounded-xl text-white font-bold text-sm shadow-sm hover:brightness-110 transition cursor-pointer"
+              >
                 Finalizar Compra
-              </CheckoutButton>
-            </Summary>
-          </Panel>
-        </>
+              </button>
+            </footer>
+          </aside>
+        </div>
       )}
     </>
   );
